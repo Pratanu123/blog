@@ -37,6 +37,10 @@ class SeoService
             $default = implode("\n", [
                 'User-agent: *',
                 'Allow: /',
+                // The React SPA loads every page's content from /api/public/*.
+                // Googlebot must be able to fetch those calls when it renders a
+                // page, or it sees the "not found" state and reports a soft 404.
+                'Allow: /api/public/',
                 'Disallow: /admin',
                 'Disallow: /api',
                 "Sitemap: {$base}/sitemap.xml",
