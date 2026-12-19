@@ -88,6 +88,15 @@ class TaxonomyAndSearchTest extends TestCase
         $this->get('/robots.txt')->assertOk()->assertSee('Sitemap', false);
     }
 
+    public function test_robots_lets_crawlers_render_public_api_content(): void
+    {
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Allow: /api/public/', false)
+            ->assertSee('Disallow: /api', false)
+            ->assertSee('Disallow: /admin', false);
+    }
+
     public function test_google_verification_file_is_served_from_settings(): void
     {
         \App\Models\Setting::query()->updateOrCreate(

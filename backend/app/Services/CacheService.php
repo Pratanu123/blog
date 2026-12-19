@@ -18,7 +18,7 @@ class CacheService
 
     public const SITEMAP = 'cms.sitemap.v3';
 
-    public const ROBOTS = 'cms.robots.v3';
+    public const ROBOTS = 'cms.robots.v4';
 
     public const RSS = 'cms.rss.v3';
 
@@ -62,6 +62,7 @@ class CacheService
         // Legacy keys from earlier builds
         Cache::forget('cms.sitemap');
         Cache::forget('cms.robots');
+        Cache::forget('cms.robots.v3');
         Cache::forget('cms.rss');
     }
 }
