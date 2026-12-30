@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { publicService } from "../../services/public";
 import type { Article, Paginated } from "../../types";
 import { ArticleCard } from "../../components/article/ArticleCard";
+import { PageTags } from "../../components/seo/PageTags";
 import { PageBackLink } from "../../components/nav/PageBackLink";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
@@ -33,6 +34,7 @@ export function SearchPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
+      <PageTags title="Search the journal" description="Search journal articles by title, excerpt, tag or category." path="/search" noindex />
       <div className="mb-6 flex flex-wrap gap-3">
         <PageBackLink to="/" label="Back to Home" />
         <PageBackLink to="/blog" label="Journal" />

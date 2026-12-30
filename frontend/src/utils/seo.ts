@@ -1,5 +1,8 @@
 import { slugify } from "./slugify";
 
+export const DEFAULT_SITE_NAME = "Ink & Voltage";
+export const DEFAULT_OG_IMAGE = "/logos/ink-voltage-og-1200x630.png";
+
 export function plainText(htmlOrText?: string | null): string {
   return (htmlOrText || "")
     .replace(/<[^>]+>/g, " ")

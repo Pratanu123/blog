@@ -120,6 +120,13 @@ export interface ArticleRevision {
   created_at: string;
 }
 
+/** What PublicLayout hands to every public page. */
+export interface PublicOutletContext {
+  settings: SiteSettings;
+  /** True once the settings request has finished, whether or not it succeeded. */
+  settingsReady: boolean;
+}
+
 export interface Paginated<T> {
   items: T[];
   meta: {

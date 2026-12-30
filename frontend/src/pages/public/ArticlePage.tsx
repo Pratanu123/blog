@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { publicService } from "../../services/public";
 import type { Article, SiteSettings } from "../../types";
 import { formatDate, readingLabel } from "../../utils/format";
 import { articleAuthorName } from "../../utils/articleAuthor";
+import { seoDescriptionFromCopy } from "../../utils/seo";
 import { trackEvent } from "../../utils/analytics";
 import { ArticleCard } from "../../components/article/ArticleCard";
 import { EngagementPanel } from "../../components/engagement/EngagementPanel";
 import { JournalDragon } from "../../components/article/JournalDragon";
 import { ShareBar } from "../../components/share/ShareBar";
 import { JsonLd } from "../../components/seo/JsonLd";
-import { DocumentHead } from "../../components/seo/DocumentHead";
+import { PageTags } from "../../components/seo/PageTags";
 import { Spinner } from "../../components/ui/Spinner";
 import { PageBackLink } from "../../components/nav/PageBackLink";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -18,12 +20,25 @@ import { EmptyState } from "../../components/ui/EmptyState";
 export function ArticlePage() {
   const { slug = "" } = useParams();
   const { settings } = useOutletContext<{ settings: SiteSettings }>();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [error, setError] = useState(false);
+  const [loaded, setLoaded] = useState<{ slug: string; article: Article } | null>(null);
+  const [error, setError] = useState<"missing" | "failed" | null>(null);
+  // Never show or report the previous story under the new story's address.
+  const article = loaded?.slug === slug ? loaded.article : null;
 
   useEffect(() => {
-    setError(false);
-    publicService.article(slug).then(setArticle).catch(() => setError(true));
+    let cancelled = false;
+    setError(null);
+    publicService
+      .article(slug)
+      .then((result) => {
+        if (!cancelled) setLoaded({ slug, article: result });
+      })
+      .catch((reason) => {
+        if (!cancelled) setError(axios.isAxiosError(reason) && reason.response?.status === 404 ? "missing" : "failed");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
   useEffect(() => {
@@ -36,30 +51,45 @@ export function ArticlePage() {
     });
   }, [article]);
 
-  if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><EmptyState title="Story not found" body="This piece is unpublished or the slug has changed." /></div>;
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        {/* Only a real 404 is marked noindex: a passing API failure must not drop a live story from search. */}
+        {error === "missing" ? <PageTags title="Story not found" path={`/blog/${slug}`} pageType="not_found" noindex /> : null}
+        <EmptyState title="Story not found" body="This piece is unpublished or the slug has changed." />
+      </div>
+    );
+  }
   if (!article) return <Spinner />;
 
   const siteUrl = (settings.site_url || window.location.origin).replace(/\/$/, "");
   const pageUrl = `${siteUrl}/blog/${article.slug}`;
-  const title = article.meta_title || article.title;
-  const description = article.meta_description || article.excerpt || undefined;
-  const image =
-    article.og_image?.url ||
-    article.featured_image?.url ||
-    settings.default_og_image ||
-    "/logos/ink-voltage-og-1200x630.png";
+  const tagNames = article.tags?.map((tag) => tag.name);
 
   return (
     <div className="article-stage mx-auto max-w-6xl px-3 py-8 sm:px-4 sm:py-12">
-      <DocumentHead
-        title={`${title} · ${settings.site_name || "Ink & Voltage"}`}
-        description={description}
-        canonical={article.canonical_url || pageUrl}
-        image={image}
-        type="article"
-        siteName={settings.site_name}
-        siteUrl={settings.site_url}
-        twitterHandle={settings.twitter_handle}
+      <PageTags
+        title={article.meta_title || article.title}
+        description={article.meta_description || seoDescriptionFromCopy(article.excerpt, article.content)}
+        path={`/blog/${article.slug}`}
+        canonical={article.canonical_url}
+        image={article.og_image?.url || article.featured_image?.url}
+        socialTitle={article.og_title}
+        socialDescription={article.og_description}
+        article={{
+          publishedAt: article.published_at,
+          modifiedAt: article.updated_at,
+          section: article.category?.name,
+          tags: tagNames,
+        }}
+        content={{
+          id: article.slug,
+          name: article.title,
+          category: article.category?.name,
+          tags: tagNames,
+          author: articleAuthorName(article),
+          publishedAt: article.published_at,
+        }}
       />
       <JournalDragon />
       <article className="article-column relative z-[1] mx-auto max-w-3xl">

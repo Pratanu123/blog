@@ -194,7 +194,7 @@ export function SettingsPage() {
               </p>
               <Field
                 label="GA4 Measurement ID"
-                hint="From Google Analytics → Admin → Data streams → Web. Example: G-XXXXXXXXXX"
+                hint="Leave empty if Google Tag Manager already sends to the same GA4 property, or every visit is counted twice."
               >
                 <Input
                   value={settings.ga4_measurement_id || ""}

@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import {
   initGoogleAnalytics,
   pageSectionFromPath,
-  trackEvent,
+  trackGaEvent,
   trackPageView,
 } from "../../utils/analytics";
 
@@ -41,7 +41,7 @@ export function GoogleAnalytics({
     const path = `${location.pathname}${location.search}`;
     const section = pageSectionFromPath(location.pathname);
     trackPageView(path, document.title);
-    trackEvent("public_page_view", {
+    trackGaEvent("public_page_view", {
       page_section: section,
       page_path: path,
     });

@@ -2,12 +2,16 @@ type GtagArgs = unknown[];
 
 declare global {
   interface Window {
-    dataLayer?: GtagArgs[];
+    dataLayer?: unknown[];
     gtag?: (...args: GtagArgs) => void;
   }
 }
 
 const GA_LOADED_ATTR = "data-inkvoltage-ga";
+const GTM_LOADED_ATTR = "data-inkvoltage-gtm";
+
+/** Public identifier, visible in the page source of any site that uses GTM. */
+export const GTM_CONTAINER_ID = "GTM-5R8HZH7K";
 
 export type AnalyticsParams = Record<string, string | number | boolean | undefined | null>;
 
@@ -19,6 +23,59 @@ function cleanParams(params?: AnalyticsParams): Record<string, string | number |
     out[key] = value;
   }
   return out;
+}
+
+/** Google's standard container loader, once per page load. */
+export function initGoogleTagManager(containerId: string): void {
+  if (typeof document === "undefined" || document.querySelector(`script[${GTM_LOADED_ATTR}]`)) return;
+
+  window.dataLayer = window.dataLayer || [];
+  // GTM's "All Pages" and "Initialization" triggers fire on this event.
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(containerId)}`;
+  script.setAttribute(GTM_LOADED_ATTR, containerId);
+  document.head.appendChild(script);
+}
+
+export type PageContent = {
+  id?: string;
+  name?: string;
+  category?: string;
+  tags?: string[];
+  author?: string;
+  publishedAt?: string | null;
+};
+
+let lastPageViewPath: string | null = null;
+
+/**
+ * Describe the current page to Tag Manager. Repeat calls for the same path are ignored,
+ * so in-page pagination and gallery overlays do not count as new views.
+ */
+export function pushPageView(path: string, page: { pageType?: string; content?: PageContent } = {}): void {
+  if (typeof window === "undefined" || path === lastPageViewPath) return;
+  lastPageViewPath = path;
+
+  const { content } = page;
+  window.dataLayer = window.dataLayer || [];
+  // Every key is always present: GTM keeps old values until they are overwritten,
+  // and an article's details must not carry over to the next page.
+  window.dataLayer.push({
+    event: "virtual_page_view",
+    page_type: page.pageType || pageSectionFromPath(path),
+    page_path: path,
+    page_title: document.title,
+    page_location: `${window.location.origin}${path}`,
+    content_id: content?.id,
+    content_name: content?.name,
+    content_category: content?.category,
+    content_tags: content?.tags?.length ? content.tags.join(", ") : undefined,
+    content_author: content?.author,
+    content_published_at: content?.publishedAt || undefined,
+  });
 }
 
 export function isGaReady(): boolean {
@@ -69,9 +126,19 @@ export function trackPageView(path: string, title?: string): void {
   });
 }
 
-export function trackEvent(name: string, params?: AnalyticsParams): void {
+/** Send an event to the directly installed GA4 tag only. */
+export function trackGaEvent(name: string, params?: AnalyticsParams): void {
   if (!isGaReady()) return;
   window.gtag?.("event", name, cleanParams(params));
+}
+
+/** Send an event to Tag Manager, and to the directly installed GA4 tag when there is one. */
+export function trackEvent(name: string, params?: AnalyticsParams): void {
+  if (typeof window === "undefined") return;
+  const cleaned = cleanParams(params);
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ ...cleaned, event: name });
+  trackGaEvent(name, cleaned);
 }
 
 /** Stable anonymous id for this browser tab session (not PII). */

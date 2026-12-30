@@ -8,7 +8,7 @@ import { PageBackLink } from "../../components/nav/PageBackLink";
 import { EngagementPanel } from "../../components/engagement/EngagementPanel";
 import { WatermarkedMedia } from "../../components/media/WatermarkedMedia";
 import { ShareBar } from "../../components/share/ShareBar";
-import { DocumentHead } from "../../components/seo/DocumentHead";
+import { PageTags } from "../../components/seo/PageTags";
 import { Pagination } from "../../components/ui/Pagination";
 import { Spinner } from "../../components/ui/Spinner";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -107,14 +107,11 @@ export function GalleryPage({ type }: { type: GalleryType }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16">
-      <DocumentHead
-        title={`${meta.title} · ${settings.site_name || "Ink & Voltage"}`}
+      <PageTags
+        title={`${meta.eyebrow}: ${meta.title.replace(/\.$/, "")}`}
         description={meta.body}
-        canonical={`${(settings.site_url || window.location.origin).replace(/\/$/, "")}${meta.path}`}
-        image={items[0]?.url || settings.default_og_image}
-        siteName={settings.site_name}
-        siteUrl={settings.site_url}
-        twitterHandle={settings.twitter_handle}
+        path={meta.path}
+        image={items[0]?.url}
       />
       <div className="mb-6 flex flex-wrap gap-3">
         <PageBackLink to="/" label="Back to Home" />

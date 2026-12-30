@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { publicService } from "../../services/public";
 import type { Article, Paginated } from "../../types";
 import { ArticleCard } from "../../components/article/ArticleCard";
+import { PageTags } from "../../components/seo/PageTags";
 import { PageBackLink } from "../../components/nav/PageBackLink";
 import { Pagination } from "../../components/ui/Pagination";
 import { Spinner } from "../../components/ui/Spinner";
@@ -42,6 +43,11 @@ export function BlogIndexPage() {
 
   return (
     <div className="journal-stage">
+      <PageTags
+        title="Journal: essays and long-form notes"
+        description="Read the latest essays and long-form notes from the journal, newest first."
+        path="/blog"
+      />
       <div className="journal-wind-leaves" aria-hidden="true">
         {leaves.map((leaf) => (
           <span
