@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useOutletContext } from "react-router-dom";
 import type { SiteSettings } from "../../types";
 import { PageBackLink } from "../../components/nav/PageBackLink";
-import { DocumentHead } from "../../components/seo/DocumentHead";
+import { PageTags } from "../../components/seo/PageTags";
+import { seoDescriptionFromCopy } from "../../utils/seo";
 import { getAnalyticsSessionId, trackEvent } from "../../utils/analytics";
 
 const COLS = 4;
@@ -689,15 +690,7 @@ export function AboutMePage() {
 
   return (
     <div className="relative min-h-[calc(100vh-4.5rem)] overflow-x-clip bg-ink-950">
-      <DocumentHead
-        title={`About Me · ${settings.site_name || "Ink & Voltage"}`}
-        description={settings.about_me_letter || settings.site_description}
-        canonical={`${(settings.site_url || window.location.origin).replace(/\/$/, "")}/about-me`}
-        image={settings.default_og_image}
-        siteName={settings.site_name}
-        siteUrl={settings.site_url}
-        twitterHandle={settings.twitter_handle}
-      />
+      <PageTags title="About Me" description={seoDescriptionFromCopy(settings.about_me_letter)} path="/about-me" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,rgba(196,92,38,0.14),transparent_48%)]"

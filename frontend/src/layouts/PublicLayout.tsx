@@ -4,11 +4,12 @@ import { Menu, Search, X } from "lucide-react";
 import { publicService } from "../services/public";
 import { useToast } from "../contexts/ToastContext";
 import { getErrorMessage } from "../services/api";
-import type { SiteSettings } from "../types";
+import type { PublicOutletContext, SiteSettings } from "../types";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { JsonLd } from "../components/seo/JsonLd";
 import { GoogleAnalytics } from "../components/seo/GoogleAnalytics";
+import { GoogleTagManager } from "../components/seo/GoogleTagManager";
 import { DocumentHead } from "../components/seo/DocumentHead";
 import { NavConfettiLink } from "../components/nav/NavConfettiLink";
 import { useContentProtection } from "../hooks/useContentProtection";
@@ -43,6 +44,7 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [settings, setSettings] = useState<SiteSettings>({});
+  const [settingsReady, setSettingsReady] = useState(false);
   const [q, setQ] = useState("");
   const [email, setEmail] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -68,7 +70,11 @@ export function PublicLayout() {
   });
 
   useEffect(() => {
-    publicService.settings().then(setSettings).catch(() => undefined);
+    publicService
+      .settings()
+      .then(setSettings)
+      .catch(() => undefined)
+      .finally(() => setSettingsReady(true));
   }, []);
 
   useEffect(() => {
@@ -158,6 +164,7 @@ export function PublicLayout() {
 
   return (
     <div className="min-h-screen bg-ink-950 text-paper-50">
+      <GoogleTagManager />
       <GoogleAnalytics
         measurementId={settings.ga4_measurement_id}
         verificationMeta={settings.google_site_verification}
@@ -276,7 +283,7 @@ export function PublicLayout() {
         ) : null}
       </header>
       <main className="min-w-0 overflow-x-clip">
-        <Outlet context={{ settings }} />
+        <Outlet context={{ settings, settingsReady } satisfies PublicOutletContext} />
       </main>
       <footer
         className={`relative mt-16 border-t border-ink-800 bg-ink-950 sm:mt-20${

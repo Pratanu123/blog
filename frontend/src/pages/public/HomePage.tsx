@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { publicService } from "../../services/public";
 import { Spinner } from "../../components/ui/Spinner";
+import { PageTags } from "../../components/seo/PageTags";
 import { HomeArrivalIntro } from "../../components/home/HomeArrivalIntro";
 import { HomeWelcomeHall } from "../../components/home/HomeWelcomeHall";
 
@@ -60,6 +61,7 @@ export function HomePage() {
 
   return (
     <div className="home-page-shell">
+      <PageTags title="Essays, photography and paintings" path="/" />
       {!introDone ? (
         <HomeArrivalIntro onReveal={revealHall} onLetterSeen={noteLetterSeen} onComplete={finishIntro} />
       ) : null}

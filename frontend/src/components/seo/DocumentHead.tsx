@@ -15,6 +15,17 @@ function upsertMeta(attr: "name" | "property", key: string, content: string | un
   el.content = content;
 }
 
+/** Tags that may repeat, such as article:tag: replace the whole set. */
+function replaceMetaList(property: string, values: string[] = []) {
+  document.querySelectorAll(`meta[property="${property}"]`).forEach((el) => el.remove());
+  for (const value of values) {
+    const el = document.createElement("meta");
+    el.setAttribute("property", property);
+    el.content = value;
+    document.head.appendChild(el);
+  }
+}
+
 function upsertLink(rel: string, href: string | undefined | null) {
   let el = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
   if (!href) {
@@ -37,6 +48,13 @@ function absoluteUrl(url: string | undefined | null, siteUrl?: string | null): s
   return `${base}${url.startsWith("/") ? url : `/${url}`}`;
 }
 
+export type ArticleMeta = {
+  publishedAt?: string | null;
+  modifiedAt?: string | null;
+  section?: string;
+  tags?: string[];
+};
+
 export function DocumentHead({
   title,
   description,
@@ -46,6 +64,10 @@ export function DocumentHead({
   siteName,
   siteUrl,
   twitterHandle,
+  socialTitle,
+  socialDescription,
+  article,
+  noindex = false,
 }: {
   title?: string | null;
   description?: string | null;
@@ -55,34 +77,48 @@ export function DocumentHead({
   siteName?: string | null;
   siteUrl?: string | null;
   twitterHandle?: string | null;
+  /** Share-card title and description, when they differ from the search ones. */
+  socialTitle?: string | null;
+  socialDescription?: string | null;
+  article?: ArticleMeta;
+  noindex?: boolean;
 }) {
+  const articleTags = article?.tags?.join("\n");
+
   useEffect(() => {
     const prevTitle = document.title;
     const resolvedTitle = title?.trim() || siteName || "Ink & Voltage";
     document.title = resolvedTitle;
 
     const desc = description?.trim() || undefined;
+    const shareTitle = socialTitle?.trim() || resolvedTitle;
+    const shareDesc = socialDescription?.trim() || desc;
     const canon = absoluteUrl(canonical, siteUrl);
     const img = absoluteUrl(image, siteUrl);
 
     upsertMeta("name", "description", desc);
-    upsertMeta("property", "og:title", resolvedTitle);
-    upsertMeta("property", "og:description", desc);
+    upsertMeta("property", "og:title", shareTitle);
+    upsertMeta("property", "og:description", shareDesc);
     upsertMeta("property", "og:type", type);
     upsertMeta("property", "og:url", canon);
     upsertMeta("property", "og:image", img);
     upsertMeta("property", "og:site_name", siteName || undefined);
     upsertMeta("name", "twitter:card", img ? "summary_large_image" : "summary");
-    upsertMeta("name", "twitter:title", resolvedTitle);
-    upsertMeta("name", "twitter:description", desc);
+    upsertMeta("name", "twitter:title", shareTitle);
+    upsertMeta("name", "twitter:description", shareDesc);
     upsertMeta("name", "twitter:image", img);
     upsertMeta("name", "twitter:site", twitterHandle || undefined);
+    upsertMeta("name", "robots", noindex ? "noindex, follow" : undefined);
+    upsertMeta("property", "article:published_time", article?.publishedAt);
+    upsertMeta("property", "article:modified_time", article?.modifiedAt);
+    upsertMeta("property", "article:section", article?.section);
+    replaceMetaList("article:tag", articleTags ? articleTags.split("\n") : []);
     upsertLink("canonical", canon);
 
     return () => {
       document.title = prevTitle;
     };
-  }, [title, description, canonical, image, type, siteName, siteUrl, twitterHandle]);
+  }, [title, description, canonical, image, type, siteName, siteUrl, twitterHandle, socialTitle, socialDescription, article?.publishedAt, article?.modifiedAt, article?.section, articleTags, noindex]);
 
   return null;
 }

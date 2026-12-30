@@ -7,6 +7,7 @@ import type { SiteSettings } from "../../types";
 import { Button } from "../../components/ui/Button";
 import { Field, Input, Textarea } from "../../components/ui/Input";
 import { WelcomeForest } from "../../components/home/WelcomeForest";
+import { PageTags } from "../../components/seo/PageTags";
 import { PageBackLink } from "../../components/nav/PageBackLink";
 import { trackEvent } from "../../utils/analytics";
 
@@ -152,6 +153,7 @@ export function ContactPage() {
 
   return (
     <div className="contact-page">
+      <PageTags title={`Contact: ${title}`} description={intro || "Send a note to the newsroom."} path="/contact" />
       <div className="contact-forest" aria-hidden="true">
         <WelcomeForest />
       </div>

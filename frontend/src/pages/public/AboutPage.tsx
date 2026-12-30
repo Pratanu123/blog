@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { SiteSettings } from "../../types";
 import { WelcomeWitch } from "../../components/home/WelcomeWitch";
+import { PageTags } from "../../components/seo/PageTags";
 import { PageBackLink } from "../../components/nav/PageBackLink";
+import { seoDescriptionFromCopy } from "../../utils/seo";
 import { inspirationThoughts } from "../../utils/siteContent";
 
 const bubbleStyles = [
@@ -46,6 +48,7 @@ export function AboutPage() {
 
   return (
     <div className="relative overflow-x-clip">
+      <PageTags title={eyebrow} description={seoDescriptionFromCopy(thoughts.join(" "))} path="/about" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(196,92,38,0.12),transparent_55%),radial-gradient(ellipse_at_80%_40%,rgba(22,19,16,0.06),transparent_50%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(196,92,38,0.18),transparent_55%),radial-gradient(ellipse_at_20%_60%,rgba(251,247,240,0.04),transparent_45%)]"
